@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getWorkLogs, getWorkTypes } from './api/worklogApi';
+import { deleteWorkLog, getWorkLogs, getWorkTypes } from './api/worklogApi';
 import type { WorkLog, WorkType } from './types/worklog';
 import WorkLogForm from './components/WorkLogForm';
 import WorkLogFilters from './components/WorkLogFilters';
@@ -30,6 +30,14 @@ function App() {
     fetchWorkLogs();
   }, [fetchWorkLogs]);
 
+  const handleDelete = useCallback(
+    async (id: string) => {
+      await deleteWorkLog(id);
+      fetchWorkLogs();
+    },
+    [fetchWorkLogs],
+  );
+
   return (
     <div>
       <h1>Журнал работ</h1>
@@ -49,7 +57,7 @@ function App() {
       {error && <p style={{ color: 'red' }}>Ошибка загрузки: {error}</p>}
 
       {!isLoading && !error && (
-        <WorkLogTable workLogs={workLogs} />
+        <WorkLogTable workLogs={workLogs} onDelete={handleDelete} />
       )}
     </div>
   );
