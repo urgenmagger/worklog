@@ -28,26 +28,36 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const fetchData = useCallback(async () => {
-    const [typesRes, logsRes] = await Promise.all([
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  const fetchWorkLogs = useCallback(async (from?: string, to?: string) => {
+    const params = new URLSearchParams();
+    if (from) params.append('dateFrom', from);
+    if (to) params.append('dateTo', to);
+    const query = params.toString();
+    const url = query ? `/api/work-logs?${query}` : '/api/work-logs';
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Failed to fetch work logs');
+    return res.json();
+  }, []);
+
+  useEffect(() => {
+    Promise.all([
       fetch('/api/work-types').then((res) => {
         if (!res.ok) throw new Error('Failed to fetch work types');
         return res.json();
       }),
-      fetch('/api/work-logs').then((res) => {
-        if (!res.ok) throw new Error('Failed to fetch work logs');
-        return res.json();
-      }),
-    ]);
-    setWorkTypes(typesRes);
-    setWorkLogs(logsRes);
-  }, []);
-
-  useEffect(() => {
-    fetchData()
+      fetchWorkLogs(),
+    ])
+      .then(([types, logs]) => {
+        setWorkTypes(types);
+        setWorkLogs(logs);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setIsLoading(false));
-  }, [fetchData]);
+  }, [fetchWorkLogs]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,7 +96,8 @@ function App() {
       if (!res.ok) throw new Error('Failed to create work log');
       setVolume('');
       setPerformerName('');
-      await fetchData();
+      const logs = await fetchWorkLogs(dateFrom, dateTo);
+      setWorkLogs(logs);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Ошибка при создании записи');
     } finally {
@@ -134,6 +145,45 @@ function App() {
           </div>
           {submitError && <p style={{ color: 'red' }}>{submitError}</p>}
         </form>
+      )}
+
+      {!isLoading && !error && (
+        <div style={{ marginBottom: 16, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <label>
+            Дата от<br />
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+          </label>
+          <label>
+            Дата до<br />
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+          </label>
+          <button
+            onClick={async () => {
+              try {
+                const logs = await fetchWorkLogs(dateFrom, dateTo);
+                setWorkLogs(logs);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'Ошибка фильтрации');
+              }
+            }}
+          >
+            Применить
+          </button>
+          <button
+            onClick={async () => {
+              setDateFrom('');
+              setDateTo('');
+              try {
+                const logs = await fetchWorkLogs();
+                setWorkLogs(logs);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'Ошибка фильтрации');
+              }
+            }}
+          >
+            Сбросить
+          </button>
+        </div>
       )}
 
       {isLoading && <p>Загрузка...</p>}
