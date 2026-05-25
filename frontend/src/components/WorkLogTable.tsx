@@ -7,35 +7,39 @@ interface Props {
 
 export default function WorkLogTable({ workLogs, onDelete }: Props) {
   if (workLogs.length === 0) {
-    return <p>Записей пока нет</p>;
+    return <p className="empty-state">Записей пока нет</p>;
   }
 
   return (
-    <table border={1} cellPadding={8} style={{ borderCollapse: 'collapse' }}>
-      <thead>
-        <tr>
-          <th>Дата</th>
-          <th>Вид работ</th>
-          <th>Объём</th>
-          <th>Исполнитель</th>
-          {onDelete && <th></th>}
-        </tr>
-      </thead>
-      <tbody>
-        {workLogs.map((wl) => (
-          <tr key={wl.id}>
-            <td>{new Date(wl.date).toLocaleDateString('ru-RU')}</td>
-            <td>{wl.workType.name}</td>
-            <td>{wl.volume} {wl.workType.unit}</td>
-            <td>{wl.performerName}</td>
-            {onDelete && (
-              <td>
-                <button onClick={() => onDelete(wl.id)}>Удалить</button>
-              </td>
-            )}
+    <div className="table-wrapper">
+      <table className="table">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Вид работ</th>
+            <th>Объём</th>
+            <th>Исполнитель</th>
+            {onDelete && <th>Действия</th>}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {workLogs.map((wl) => (
+            <tr key={wl.id}>
+              <td>{new Date(wl.date).toLocaleDateString('ru-RU')}</td>
+              <td>{wl.workType.name}</td>
+              <td>{wl.volume} {wl.workType.unit}</td>
+              <td>{wl.performerName}</td>
+              {onDelete && (
+                <td>
+                  <button className="btn-danger" onClick={() => onDelete(wl.id)}>
+                    Удалить
+                  </button>
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -16,17 +16,23 @@ export default function WorkLogFilters({ onApply, onReset }: Props) {
   };
 
   return (
-    <div style={{ marginBottom: 16, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-      <label>
-        Дата от<br />
+    <div className="filter-grid">
+      <div className="field">
+        <label>Дата от</label>
         <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-      </label>
-      <label>
-        Дата до<br />
+      </div>
+      <div className="field">
+        <label>Дата до</label>
         <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
-      </label>
-      <button onClick={() => onApply(dateFrom, dateTo)}>Применить</button>
-      <button onClick={handleReset}>Сбросить</button>
+      </div>
+      <div className="filter-actions">
+        <button className="btn btn-primary" onClick={() => onApply(dateFrom, dateTo)}>
+          Применить
+        </button>
+        <button className="btn btn-secondary" onClick={handleReset}>
+          Сбросить
+        </button>
+      </div>
     </div>
   );
 }

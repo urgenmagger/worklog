@@ -39,25 +39,35 @@ function App() {
   );
 
   return (
-    <div>
-      <h1>Журнал работ</h1>
+    <div className="container">
+      <h1 className="header-title">Журнал работ</h1>
+      <p className="subtitle">Учёт выполненных строительных работ</p>
+
+      {isLoading && <p className="loading-state">Загрузка...</p>}
+      {error && <p className="error-state">Ошибка загрузки: {error}</p>}
 
       {!isLoading && !error && (
-        <WorkLogForm workTypes={workTypes} onCreated={handleCreated} />
+        <div className="card">
+          <h2 className="card-title">Добавить запись</h2>
+          <WorkLogForm workTypes={workTypes} onCreated={handleCreated} />
+        </div>
       )}
 
       {!isLoading && !error && (
-        <WorkLogFilters
-          onApply={fetchWorkLogs}
-          onReset={() => fetchWorkLogs()}
-        />
+        <div className="card">
+          <h2 className="card-title">Фильтр по дате</h2>
+          <WorkLogFilters
+            onApply={fetchWorkLogs}
+            onReset={() => fetchWorkLogs()}
+          />
+        </div>
       )}
 
-      {isLoading && <p>Загрузка...</p>}
-      {error && <p style={{ color: 'red' }}>Ошибка загрузки: {error}</p>}
-
       {!isLoading && !error && (
-        <WorkLogTable workLogs={workLogs} onDelete={handleDelete} />
+        <div className="card">
+          <h2 className="card-title">Записи журнала</h2>
+          <WorkLogTable workLogs={workLogs} onDelete={handleDelete} />
+        </div>
       )}
     </div>
   );

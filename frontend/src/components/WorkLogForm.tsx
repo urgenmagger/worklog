@@ -56,14 +56,14 @@ export default function WorkLogForm({ workTypes, onCreated }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ marginBottom: 16 }}>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-        <label>
-          Дата<br />
+    <form onSubmit={handleSubmit}>
+      <div className="form-grid">
+        <div className="field">
+          <label>Дата</label>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
-        <label>
-          Вид работ<br />
+        </div>
+        <div className="field">
+          <label>Вид работ</label>
           <select value={workTypeId} onChange={(e) => setWorkTypeId(e.target.value)}>
             <option value="">-- Выберите --</option>
             {workTypes.map((wt) => (
@@ -72,24 +72,24 @@ export default function WorkLogForm({ workTypes, onCreated }: Props) {
               </option>
             ))}
           </select>
-        </label>
-        <label>
-          Объём<br />
+        </div>
+        <div className="field">
+          <label>Объём</label>
           <input type="number" value={volume} onChange={(e) => setVolume(e.target.value)} />
-        </label>
-        <label>
-          Исполнитель<br />
+        </div>
+        <div className="field">
+          <label>Исполнитель</label>
           <input
             type="text"
             value={performerName}
             onChange={(e) => setPerformerName(e.target.value)}
           />
-        </label>
-        <button type="submit" disabled={isSubmitting}>
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
           {isSubmitting ? 'Добавление...' : 'Добавить'}
         </button>
       </div>
-      {submitError && <p style={{ color: 'red' }}>{submitError}</p>}
+      {submitError && <p className="form-error">{submitError}</p>}
     </form>
   );
 }
