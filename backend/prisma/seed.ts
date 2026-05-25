@@ -4,18 +4,18 @@ const prisma = new PrismaClient();
 
 async function main() {
   const workTypes = [
-    'Кладка перегородок',
-    'Монтаж опалубки',
-    'Армирование',
-    'Бетонирование',
-    'Отделочные работы',
+    { name: 'Кладка перегородок', unit: 'м²' },
+    { name: 'Монтаж опалубки', unit: 'м²' },
+    { name: 'Армирование', unit: 'т' },
+    { name: 'Бетонирование', unit: 'м³' },
+    { name: 'Отделочные работы', unit: 'м²' },
   ];
 
-  for (const name of workTypes) {
+  for (const wt of workTypes) {
     await prisma.workType.upsert({
-      where: { name },
+      where: { name: wt.name },
       update: {},
-      create: { name },
+      create: { name: wt.name, unit: wt.unit },
     });
   }
 

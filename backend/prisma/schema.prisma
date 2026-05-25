@@ -10,16 +10,21 @@ datasource db {
 model WorkType {
   id        String   @id @default(cuid())
   name      String   @unique
+  unit      String
   createdAt DateTime @default(now())
+
+  workLogs WorkLog[]
 }
 
 model WorkLog {
   id            String   @id @default(cuid())
   date          DateTime
-  workType      String
   volume        Float
-  unit          String
   performerName String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+
+  workTypeId String
+  workType   WorkType @relation(fields: [workTypeId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
